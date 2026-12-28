@@ -1,22 +1,38 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Mock JAMB CBT</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="/static/style.css">
-        </head>
-        <body>
-            <h1>Mock JAMB CBT Practice</h1>
-                <p>Enter your name and choose a subject to start.</p>
-                    <form>
-                        <label>Your Name</label><br>
-                             <input type="text" name="name" required><br><br>
-                       <label>Subject</label><br>
-                            <select name="subject">
-                               <option>English</option>                                             <option>Mathematics</option>
-                               <option>Biology</optionn>                                       <option>Chemistry</option>
-                               <option>Physics</option>
-                               </select><br><br>
-                               <button type="submit">Start Exam</button>
-                      </form>
-       </body>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SS3 Test</title>
+<style>
+  body{font-family:Arial,sans-serif;margin:0;padding:16px;background:#f4f6f8}
+    button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;background:#16794c;color:#fff;font-size:16px}
+      input{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
+      </style>
+      </head>
+      <body>
+
+      <div id="app">Loading...</div>
+
+      <script>
+      const cache = {};
+
+      async function go(page) {
+        if (!cache[page]) {
+            const res = await fetch('sections/' + page + '.html');
+                cache[page] = await res.text();
+                  }
+                    document.getElementById('app').innerHTML = cache[page];
+                      location.hash = page;
+                        window.scrollTo(0, 0);
+                        }
+
+                        window.onhashchange = function() {
+                          go(location.hash.replace('#', '') || 'home');
+                          };
+
+                          go(location.hash.replace('#', '') || 'home');
+    </script>
+
+    </body>
+ </html>
