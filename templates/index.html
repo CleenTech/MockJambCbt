@@ -3,36 +3,139 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SS3 Test</title>
+<title>Jamb Mock</title>
 <style>
   body{font-family:Arial,sans-serif;margin:0;padding:16px;background:#f4f6f8}
     button{width:100%;padding:14px;margin:8px 0;border:0;border-radius:8px;background:#16794c;color:#fff;font-size:16px}
       input{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
       </style>
-      </head>
-      <body>
-
-      <div id="app">Loading...</div>
-
+</head>
+    <body>
+      <div id="app"></div></body>
+    </body>
+      
       <script>
-      const cache = {};
+        // State and bookkeeping
+        const state = { name: '', regNo: '' };
+        const cache = {};
+        let current = null;
+        let cleanup = null;
 
-      async function go(page) {
-        if (!cache[page]) {
-            const res = await fetch('sections/' + page + '.html');
-                cache[page] = await res.text();
+        // Registry: every section that can mount
+        const sections = {
+            login: { file: 'sections/login.html', mount: mountLogin },
+            distinctions: { file: 'sections/distinctions.html', mount: mountDistinctions }
+              };
+
+            function mountLogin() {
+              console.log('login mounted');
+              }
+
+            function mountDistinctions() {
+                console.log('distinctions mounted');
+                }
+            async function go(name) {
+                const section = sections[name];
+                  if (!section) { app.innerHTML = 'Unknown section: ' + name; return; }
+                    if (cleanup) cleanup();
+                      try {
+                          if (!cache[name]) {
+                                const res = await fetch(section.file);
+                                      if (!res.ok) throw new Error(section.file + ' returned HTTP ' + res.status);
+                                            cache[name] = await res.text();
+                                                }
+                                                    app.innerHTML = cache[name] || '(file is empty)';
+                                                        current = name;
+                                                            cleanup = null;
+                                                                location.hash = name;
+                                                                  } catch (e) {
+                                                                      app.innerHTML = '<p style="color:red">Error: ' + e.message + '</p>';
+                                                                        }
+                                                                        }
+            
+            /*
+
+            async function go(name) {
+                app.innerHTML = 'Step 1: go(' + name + ') called';
+                  const section = sections[name];
+                    if (!section) { app.innerHTML = 'No section named ' + name; return; }
+                      if (cleanup) cleanup();
+                        current = name;
+                          location.hash = name;
+                            try {
+                                app.innerHTML = 'Step 2: fetching ' + section.file;
+                                    const ctrl = new AbortController();
+                                        setTimeout(() => ctrl.abort(), 5000);
+                                            const res = await fetch(section.file, { signal: ctrl.signal });
+                                                app.innerHTML = 'Step 3: got HTTP ' + res.status;
+                                                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                                                        const html = await res.text();
+                                                            app.innerHTML = html;
+                                                              } catch (err) {
+                                                                  app.innerHTML = '<p style="color:red">Error: ' + err.name + ' - ' + err.message + '</p>';
+                                                                    }
+        
+        */                                                            
+           // The mount/unmount engine
+     /*     async function go(name) {
+               if (name === current) return;
+               const section = sections[name];
+               const app = document.getElementById('app');
+               if (!section) { app.innerHTML = 'Unknown section: ' + name; return;
+               if (cleanup) cleanup();
+                 try {
+               app.innerHTML = 'Fetching ' + section.file + '...';
+               if (!cache[name]) {
+                  const res = await fetch(section.file);
+               if (!res.ok) throw new Error(section.file + ' returned ' + res.status);
+                  cache[name] = await res.text();
+                                  }
+            app.innerHTML = cache[name] || '(file is empty)';
+            current = name;
+            //cleanup = section.mount() || null;
+            cleanup= null
+            location.hash = name;
+                           } 
+            catch (e) {
+               app.innerHTML = '<p style="color:red">Error: ' + e.message + '</p>'};
+            }}
+               */
+               // Login button
+         function proceed() {
+             state.name = document.getElementById('name').value;
+             state.regNo = document.getElementById('reg').value;
+             sessionStorage.setItem('student', JSON.stringify(state));
+             go('distinctions');
+                           }
+
+         // Distinctions button
+         function startExam() {
+             const course = document.querySelector('input[name="course"]:checked')?.value;
+             if (!course) { alert('Select a course first'); return;}
+                const appliedHealth = ['mbbs', 'nursing', 'pharmacy', 'physiotherapy', 'radiography', 'mls'];
+                const engineering   = ['civil', 'electrical', 'mechanical', 'computer-eng'];
+                const sciences      = ['computer-science', 'biochemistry', 'microbiology'];
+                let subjects;
+             if (appliedHealth.includes(course)) {
+                subjects = ['english', 'physics', 'chemistry', 'biology'];
+                } 
+            else if (engineering.includes(course) || sciences.includes(course)) {
+                subjects = ['english', 'mathematics', 'physics', 'chemistry'];
+                  } 
+             else {
+                alert('No subject combination for ' + course);
+                return;
                   }
-                    document.getElementById('app').innerHTML = cache[page];
-                      location.hash = page;
-                        window.scrollTo(0, 0);
-                        }
 
-                        window.onhashchange = function() {
-                          go(location.hash.replace('#', '') || 'home');
-                          };
-
-                          go(location.hash.replace('#', '') || 'home');
-    </script>
+        sessionStorage.setItem('course', course);
+        sessionStorage.setItem('subjects', JSON.stringify(subjects));
+        history.replaceState(null, '', '/#login');
+        location.href = '/exam';}
+                
+                                                                                                                                                                                                                                // Back button + startup
+        window.onhashchange = () => go(location.hash.replace('#', '') || 'login');
+        go(location.hash.replace('#', '') || 'login')
+        </script>
 
     </body>
  </html>
