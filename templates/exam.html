@@ -22,7 +22,7 @@ button:disabled{background:#9db8cc}
 </style>
 </head>
 <body>
-<header><span>Chemistry</span><span id="timer">--:--</span></header>
+<header><span>Chemistry</span><span id="timer">2:00:00</span></header>
 <main>
 <div class="box" id="box">Loading questions...</div>
 <div class="nav">
@@ -74,7 +74,27 @@ async function load(){
                                                                                   if(cur<qs.length-1){cur++;render();}
                                                                                     else alert('Answered '+Object.keys(answers).length+' of '+qs.length+'. Result page comes next.');
                                                                                     };
-                                                                                    load();
+                                                                                    
+const TOTAL_SECONDS = 2 * 60 * 60;
+let remaining = TOTAL_SECONDS;
+const timerEl = document.getElementById('timer');
+function tick(){
+  const h = Math.floor(remaining / 3600);
+  const m = Math.floor(remaining % 3600 / 60);
+  const sec = remaining % 60;
+  timerEl.textContent = h + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  if (remaining <= 300) timerEl.style.color = '#ffb3b3';
+  if (remaining <= 0) { submitExam(); return; }
+  remaining--;
+  setTimeout(tick, 1000);
+}
+function submitExam(){
+  localStorage.setItem('answers', JSON.stringify(answers));
+  localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
+  alert('Time up or submitted. Answered ' + Object.keys(answers).length + ' of ' + qs.length);
+}
+tick();
+load();
                                                                                     </script>
                                                                                     </body>
                                                                                     </html>
