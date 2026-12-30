@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry Exam</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f6f8}
+header{background:#0b5cad;color:#fff;padding:14px 16px;display:flex;justify-content:space-between}
+main{max-width:720px;margin:16px auto;padding:0 12px}
+.box{background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.qnum{color:#0b5cad;font-weight:bold;margin-bottom:8px}
+.qtext{font-size:18px;margin-bottom:16px}
+.opt{display:block;border:1px solid #d5dce3;border-radius:8px;padding:12px;margin:8px 0;cursor:pointer}
+.opt.sel{border-color:#0b5cad;background:#e8f2fb}
+.nav{display:flex;justify-content:space-between;margin-top:16px}
+button{background:#0b5cad;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-size:16px}
+button:disabled{background:#9db8cc}
+#palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+#palette button{background:#fff;color:#333;border:1px solid #d5dce3;padding:8px 0;width:40px}
+#palette button.done{background:#cdeccd}
+#palette button.cur{border-color:#0b5cad;font-weight:bold}
+</style>
+</head>
+<body>
+<header><span>Chemistry</span><span id="timer">--:--</span></header>
+<main>
+<div class="box" id="box">Loading questions...</div>
+<div class="nav">
+<button id="prev">Previous</button>
+<button id="next">Next</button>
+</div>
+<div id="palette"></div>
+</main>
+<script>
+let qs=[], cur=0;
+const answers={};
+const box=document.getElementById('box');
+
+async function load(){
+  const r=await fetch('/api/questions/chemistry');
+    qs=await r.json();
+      if(!Array.isArray(qs)||!qs.length){box.textContent='No questions found.';return;}
+        render();
+        }
+        function render(){
+          const q=qs[cur];
+            box.innerHTML='';
+              const n=document.createElement('div');n.className='qnum';
+                n.textContent='Question '+(cur+1)+' of '+qs.length;
+                  const t=document.createElement('div');t.className='qtext';
+                    t.textContent=q.questions;
+                      box.append(n,t);
+                        ['a','b','c','d'].forEach(k=>{
+                            const o=document.createElement('label');
+                                o.className='opt'+(answers[q.id]===k?' sel':'');
+                                    o.textContent=k.toUpperCase()+'. '+q[k];
+                                        o.onclick=()=>{answers[q.id]=k;render();};
+                                            box.append(o);
+                                              });
+                                                document.getElementById('prev').disabled=cur===0;
+                                                  document.getElementById('next').textContent=cur===qs.length-1?'Submit':'Next';
+                                                    const p=document.getElementById('palette');p.innerHTML='';
+                                                      qs.forEach((qq,i)=>{
+                                                          const b=document.createElement('button');
+                                                              b.textContent=i+1;
+                                                                  if(answers[qq.id])b.className='done';
+                                                                      if(i===cur)b.className+=' cur';
+                                                                          b.onclick=()=>{cur=i;render();};
+                                                                              p.append(b);
+                                                                                });
+                                                                                }
+                                                                                document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render();}};
+                                                                                document.getElementById('next').onclick=()=>{
+                                                                                  if(cur<qs.length-1){cur++;render();}
+                                                                                    else alert('Answered '+Object.keys(answers).length+' of '+qs.length+'. Result page comes next.');
+                                                                                    };
+                                                                                    load();
+                                                                                    </script>
+                                                                                    </body>
+                                                                                    </html>
+                                                                                    
