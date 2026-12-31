@@ -39,3 +39,28 @@ def get_section(name: str):
 @app.get("/exam")
 def exam():
     return FileResponse("templates/exam.html")
+#submit and score
+@app.post("/api/submit/{subject}")
+async def submit(subject: str, request: Request):
+    allowed = {"chemistry"}
+    if subject not in allowed:
+        return {"error": "unknown subject"}
+    data = await request.json()
+    answers = data.get("answers", {})
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+        rows = conn.execute(f"SELECT id, answer FROM {subject} ORDER BY id").fetchall()
+    score = 0
+    details = []
+    for row in rows:
+        chosen = str(answers.get(str(row["id"]), "")).upper()
+        correct = row["answer"].strip().upper()
+        is_correct = chosen == correct
+        if is_correct:
+            score += 1
+        details.append({"id": row["id"], "chosen": chosen, "correct": correct, "is_correct": is_correct})
+    return {"score": score, "total": len(rows), "details": details}
+
+#result page
+@app.get("/result")
+def result():
+    return FileResponse("templates/result.html")
