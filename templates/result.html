@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Result - MockJambCbt</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f4f6f8; }
+  .card { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  h1 { margin-top: 0; }
+  .score { font-size: 48px; font-weight: bold; }
+  .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+  .ok { color: #1a7f37; font-weight: bold; }
+  .bad { color: #c0392b; font-weight: bold; }
+  a.btn { display: inline-block; margin-top: 20px; padding: 12px 20px; background: #146c2e; color: #fff; text-decoration: none; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Your Result</h1>
+  <div id="content">Loading...</div>
+  <a class="btn" href="/exam">Retake Exam</a>
+</div>
+<script>
+const raw = localStorage.getItem('result');
+const el = document.getElementById('content');
+if (!raw) {
+  el.innerHTML = '<p>No result found. Please take the exam first.</p>';
+} else {
+  const r = JSON.parse(raw);
+  const pct = r.total ? Math.round(r.score / r.total * 100) : 0;
+  const used = parseInt(localStorage.getItem('timeUsed') || '0', 10);
+  const mm = String(Math.floor(used / 60)).padStart(2, '0');
+  const ss = String(used % 60).padStart(2, '0');
+  let html = '<div class="score">' + r.score + ' / ' + r.total + '</div>';
+  html += '<p>' + pct + '% &middot; Time used: ' + mm + ':' + ss + '</p>';
+  r.details.forEach(function(d, i) {
+    html += '<div class="row"><span>Q' + (i + 1) + ': you chose ' + (d.chosen || '-') + ', correct is ' + d.correct + '</span>' +
+      '<span class="' + (d.is_correct ? 'ok' : 'bad') + '">' + (d.is_correct ? 'Correct' : 'Wrong') + '</span></div>';
+  });
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>

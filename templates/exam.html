@@ -72,7 +72,7 @@ async function load(){
                                                                                 document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render();}};
                                                                                 document.getElementById('next').onclick=()=>{
                                                                                   if(cur<qs.length-1){cur++;render();}
-                                                                                    else alert('Answered '+Object.keys(answers).length+' of '+qs.length+'. Result page comes next.');
+                                                                                    else { if (confirm('Answered '+Object.keys(answers).length+' of '+qs.length+'. Submit now?')) submitExam(); }
                                                                                     };
                                                                                     
 const TOTAL_SECONDS = 2 * 60 * 60;
@@ -88,10 +88,25 @@ function tick(){
   remaining--;
   setTimeout(tick, 1000);
 }
-function submitExam(){
-  localStorage.setItem('answers', JSON.stringify(answers));
-  localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
-  alert('Time up or submitted. Answered ' + Object.keys(answers).length + ' of ' + qs.length);
+let submitted = false;
+async function submitExam(){
+    if (submitted) return;
+    submitted = true;
+    localStorage.setItem('answers', JSON.stringify(answers));
+    localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
+    try {
+        const r = await fetch('/api/submit/chemistry', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({answers: answers})
+        });
+        const result = await r.json();
+        localStorage.setItem('result', JSON.stringify(result));
+        window.location.href = '/result';
+    } catch (e) {
+        submitted = false;
+        alert('Could not submit. Check your connection and try again.');
+    }
 }
 tick();
 load();
