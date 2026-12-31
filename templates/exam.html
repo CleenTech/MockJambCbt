@@ -2,10 +2,9 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chemistry Exam</title>
 <style>
 body{font-family:sans-serif;margin:0;background:#f4f6f8}
-header{background:#0b5cad;color:#fff;padding:14px 16px;display:flex;justify-content:space-between}
+header{color:#fff;background:#0b5cad;color:#fff;padding:14px 16px;display:flex;justify-content:space-between}
 main{max-width:720px;margin:16px auto;padding:0 12px}
 .box{background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .qnum{color:#0b5cad;font-weight:bold;margin-bottom:8px}
@@ -22,7 +21,7 @@ button:disabled{background:#9db8cc}
 </style>
 </head>
 <body>
-<header><span>Chemistry</span><span id="timer">2:00:00</span></header>
+<header><span id="subjectTitle">Loading</span><span id="timer">2:00:00</span></header>
 <main>
 <div class="box" id="box">Loading questions...</div>
 <div class="nav">
@@ -31,49 +30,80 @@ button:disabled{background:#9db8cc}
 </div>
 <div id="palette"></div>
 </main>
-<script>
-let qs=[], cur=0;
-const answers={};
-const box=document.getElementById('box');
 
-async function load(){
-  const r=await fetch('/api/questions/chemistry');
-    qs=await r.json();
-      if(!Array.isArray(qs)||!qs.length){box.textContent='No questions found.';return;}
-        render();
-        }
-        function render(){
-          const q=qs[cur];
-            box.innerHTML='';
-              const n=document.createElement('div');n.className='qnum';
-                n.textContent='Question '+(cur+1)+' of '+qs.length;
-                  const t=document.createElement('div');t.className='qtext';
-                    t.textContent=q.questions;
-                      box.append(n,t);
-                        ['a','b','c','d'].forEach(k=>{
-                            const o=document.createElement('label');
-                                o.className='opt'+(answers[q.id]===k?' sel':'');
-                                    o.textContent=k.toUpperCase()+'. '+q[k];
-                                        o.onclick=()=>{answers[q.id]=k;render();};
-                                            box.append(o);
-                                              });
-                                                document.getElementById('prev').disabled=cur===0;
-                                                  document.getElementById('next').textContent=cur===qs.length-1?'Submit':'Next';
-                                                    const p=document.getElementById('palette');p.innerHTML='';
-                                                      qs.forEach((qq,i)=>{
-                                                          const b=document.createElement('button');
-                                                              b.textContent=i+1;
-                                                                  if(answers[qq.id])b.className='done';
-                                                                      if(i===cur)b.className+=' cur';
-                                                                          b.onclick=()=>{cur=i;render();};
-                                                                              p.append(b);
-                                                                                });
-                                                                                }
-                                                                                document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render();}};
-                                                                                document.getElementById('next').onclick=()=>{
-                                                                                  if(cur<qs.length-1){cur++;render();}
-                                                                                    else { if (confirm('Answered '+Object.keys(answers).length+' of '+qs.length+'. Submit now?')) submitExam(); }
-                                                                                    };
+<script>
+
+const subjects = JSON.parse(sessionStorage.getItem('subjects') || '["chemistry"]');
+let currentSubject = subjects[0] || 'chemistry';
+
+let qs = [], cur = 0;
+const answers = {};
+const box = document.getElementById('box');
+
+async function load() {
+    const combined = [];
+      try {
+     for (const subj of subjects) {
+     const clean = String(subj).trim().toLowerCase();
+      const r = await fetch(`/api/questions/${encodeURIComponent(clean)}`);
+      if (!r.ok) continue;
+      const data = await r.json();
+     if (Array.isArray(data)) {
+        for (const q of data) combined.push({ ...q, subject: clean });
+                               }}
+        qs = combined;
+        if (!qs.length) {
+            box.textContent = 'No questions found.';
+            return;
+                        }
+         render();
+                        } 
+        catch (err) {
+          box.textContent = 'Failed to load questions: ' + err.message; }
+                      }
+          load();                                                        
+/*
+  const r = await fetch(`/api/questions/${encodeURIComponent(currentSubject)}`);
+    qs = await r.json();
+      if (!Array.isArray(qs) || !qs.length) {
+          box.textContent = 'No questions found.';
+              return;
+                }
+                  render();
+*/
+   function render(){
+      const q=qs[cur];
+      document.getElementById('subjectTitle').textContent =
+      (q.subject || '').charAt(0).toUpperCase() + (q.subject || '').slice(1);
+      box.innerHTML='';
+      const n=document.createElement('div');n.className='qnum';
+      n.textContent='Question '+(cur+1)+' of '+qs.length;
+      const t=document.createElement('div');t.className='qtext';
+      t.textContent=q.questions;
+      box.append(n,t);
+      ['a','b','c','d'].forEach(k=>{
+      const o=document.createElement('label');
+          o.className='opt'+(answers[q.subject+':'+q.id]===k?' sel':'');
+          o.textContent=k.toUpperCase()+'. '+q[k];
+          o.onclick=()=>{answers[q.subject+':'+q.id]=k;render();};
+          box.append(o);
+                                    });
+      document.getElementById('prev').disabled=cur===0;
+      document.getElementById('next').textContent=cur===qs.length-1?'Submit':'Next';
+      const p=document.getElementById('palette');p.innerHTML='';
+      qs.forEach((qq,i)=>{
+          const b=document.createElement('button');
+          b.textContent=i+1;
+          if(answers[qq.subject+':'+qq.id])b.className='done';
+          if(i===cur)b.className+=' cur';
+          b.onclick=()=>{cur=i;render();};
+          p.append(b);
+                         });
+                         }
+       document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render();}};
+       document.getElementById('next').onclick=()=>{
+       if(cur<qs.length-1){cur++;render();}
+       else { if (confirm('Answered '+Object.keys(answers).length+' of '+qs.length+'. Submit now?')) submitExam(); }                                                                     
                                                                                     
 const TOTAL_SECONDS = 2 * 60 * 60;
 let remaining = TOTAL_SECONDS;
@@ -88,9 +118,9 @@ function tick(){
   remaining--;
   setTimeout(tick, 1000);
 }
+tick();
 let submitted = false;
-async function submitExam(){
-    if (submitted) return;
+    /*if (submitted) return;
     submitted = true;
     localStorage.setItem('answers', JSON.stringify(answers));
     localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
@@ -106,11 +136,41 @@ async function submitExam(){
     } catch (e) {
         submitted = false;
         alert('Could not submit. Check your connection and try again.');
-    }
-}
+    }*/
+
+async function submitExam() {
+    if (submitted) return;
+      submitted = true;
+    localStorage.setItem('answers', JSON.stringify(answers));
+    localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
+    const grouped = {};
+    for (const [key, chosen] of Object.entries(answers)) {
+    const [subj, id] = key.split(':');
+       if (!subj || id === undefined) continue;
+           grouped[subj] = grouped[subj] || {};
+           grouped[subj][id] = chosen;
+                                }
+        try {
+            const results = {};
+            for (const subj of Object.keys(grouped)) {
+                 const r = await fetch(`/api/submit/${encodeURIComponent(subj)}`, {
+                 method: 'POST',
+                 headers: { 'Content-Type': 'application/json' },
+                 body: JSON.stringify({ answers: grouped[subj] }),
+                            });
+                 results[subj] = await r.json();
+                                                               }
+             localStorage.setItem('result', JSON.stringify(results));
+             window.location.href = '/result';
+             } catch (e) {
+        submitted = false;
+        alert('Could not submit. Check your connection.');
+                         }
+                          }
+
 tick();
-load();
-                                                                                    </script>
-                                                                                    </body>
-                                                                                    </html>
+load();}
+ </script>
+</body>
+</html>
                                                                                     
