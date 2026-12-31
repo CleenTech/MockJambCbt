@@ -148,7 +148,7 @@ async function submitExam() {
     const [subj, id] = key.split(':');
        if (!subj || id === undefined) continue;
            grouped[subj] = grouped[subj] || {};
-           grouped[subj][id] = chosen;
+           grouped[subj][id] = 'ABCD'[chosen];
                                 }
         try {
             const results = {};
