@@ -19,31 +19,32 @@ h2{text-transform:capitalize;margin:24px 0 4px}
 <a class="btn" href="/exam">Retake Exam</a>
 </div>
 <script>
-const raw = sessionStorage.getItem('result');
-const el = document.getElementById('content');
-if (!raw) {
-  el.innerHTML = '<p>No result found. Please take the exam first.</p>';
-} else {
-  const results = JSON.parse(raw);
-  let score = 0, total = 0, html = '';
-  for (const subj in results) {
-    score += results[subj].score;
-    total += results[subj].total;
+(async () => {
+  const el = document.getElementById('content');
+  try {
+    const answers = JSON.parse(localStorage.getItem('answers') || '{}');
+    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+    if (!subjects.length) { el.innerHTML = '<p>No result found. Please take the exam first.</p>'; return; }
+    let html = '', grand = 0, grandTotal = 0;
+    for (const subj of subjects) {
+      const mine = {};
+      for (const k in answers) {
+        if (k.startsWith(subj + ':')) mine[k.split(':')[1]] = String(answers[k]).toUpperCase();
+      }
+      const r = await fetch('/api/submit/' + encodeURIComponent(subj), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({answers: mine})
+      });
+      const data = await r.json();
+      if (data.error) throw new Error(subj + ': ' + data.error);
+      grand += data.score; grandTotal += data.total;
+      html += '<div class="row"><span style="text-transform:capitalize">' + subj + '</span><b>' + data.score + ' / ' + data.total + ' (' + Object.keys(mine).length + ' answered)' + '</b></div>';
+    }
+    el.innerHTML = '<div class="score">' + grand + ' / ' + grandTotal + '</div>' + html;
+  } catch (e) {
+    el.innerHTML = '<p>Scoring failed: ' + e.message + '</p>';
   }
-  const pct = total ? Math.round(score / total * 100) : 0;
-  html += '<div class="score">' + score + ' / ' + total + '</div>';
-  html += '<p>' + pct + '%</p>';
-  for (const subj in results) {
-    const r = results[subj];
-    html += '<h2>' + subj + ': ' + r.score + ' / ' + r.total + '</h2>';
-    r.details.forEach(function(d) {
-      html += '<div class="row"><span>Q' + d.id + ': you chose ' + (d.chosen || '-') +
-        ', correct is ' + d.correct + '</span>' +
-        '<span class="' + (d.is_correct ? 'ok' : 'bad') + '">' +
-        (d.is_correct ? 'Correct' : 'Wrong') + '</span></div>';
-    });
-  }
-  el.innerHTML = html;
-}
+})();
 </script>
 </body></html>

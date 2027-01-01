@@ -26,7 +26,7 @@ button:disabled{background:#9db8cc}
 <div class="box" id="box">Loading questions...</div>
 <div class="nav">
 <button id="prev">Previous</button>
-<button id="next">Next</button>
+<button id="next">Loading..</button>
 </div>
 <div id="palette" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 </main>
@@ -74,6 +74,7 @@ async function load() {
         for (const q of data) combined.push({ ...q, subject: clean });
                                }}
         qs = combined;
+        qs.forEach(q=>{q._order=['a','b','c','d'];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q._order[i],q._order[j]]=[q._order[j],q._order[i]];}});
         if (!qs.length) {
             box.textContent = 'No questions found.';
             return;
@@ -94,7 +95,8 @@ async function load() {
                 }
                   render();
 */
-   function render(){
+   var submitted = false;
+function render(){
       const q=qs[cur];
       document.getElementById('subjectTitle').textContent =
       (q.subject || '').charAt(0).toUpperCase() + (q.subject || '').slice(1);
@@ -104,10 +106,11 @@ async function load() {
       const t=document.createElement('div');t.className='qtext';
       t.textContent=q.questions;
       box.append(n,t);
-      ['a','b','c','d'].forEach(k=>{
+      
+    q._order.forEach((k,i)=>{
       const o=document.createElement('label');
           o.className='opt'+(answers[q.subject+':'+q.id]===k?' sel':'');
-          o.textContent=k.toUpperCase()+'. '+q[k];
+          o.textContent='ABCD'[i]+'. '+q[k];
           o.onclick=()=>{answers[q.subject+':'+q.id]=k;render();};
           box.append(o);
                                     });
@@ -130,13 +133,9 @@ b.className=(answers[qq.subject+':'+qq.id]?'done':'')+(i===cur?' cur':'');
        document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render();}};
        document.getElementById('next').onclick=()=>{
        if(cur<qs.length-1){cur++;render();}
-       else { const b=document.getElementById('next');
-  if (b.dataset.sure) { submitExam(); }
-  else { b.dataset.sure='1';
-    b.textContent='Answered '+Object.keys(answers).length+' of '+qs.length+'. Tap again to submit';
-    setTimeout(()=>{delete b.dataset.sure; render();}, 20000); } }                                                                     
+       else { submitExam(); }                                                                     
                                                                                     
-let submitted = false;
+
     /*if (submitted) return;
     submitted = true;
     localStorage.setItem('answers', JSON.stringify(answers));
@@ -156,36 +155,14 @@ let submitted = false;
     }*/
 
 window.onerror=function(m){var b=document.getElementById('next'); if(b) b.textContent='ERR: '+m;};
-async function submitExam() { document.getElementById('next').textContent='Submitting...'; document.getElementById('next').textContent='Submitting...';
-    if (submitted) return;
-      submitted = true;
-    localStorage.setItem('answers', JSON.stringify(answers));
-    localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
-    const grouped = {};
-    for (const [key, chosen] of Object.entries(answers)) {
-    const [subj, id] = key.split(':');
-       if (!subj || id === undefined) continue;
-           grouped[subj] = grouped[subj] || {};
-           grouped[subj][id] = 'ABCD'[chosen];
-                                }
-        try {
-            document.getElementById('next').textContent='Grouped: '+Object.keys(grouped).join(','); document.getElementById('next').textContent='Grouped: '+Object.keys(grouped).join(','); const results = {};
-            for (const subj of Object.keys(grouped)) { document.getElementById('next').textContent='Posting '+subj+'...'; document.getElementById('next').textContent='Posting '+subj+'...';
-                 const r = await fetch(`/api/submit/${encodeURIComponent(subj)}`, {
-                 method: 'POST',
-                 headers: { 'Content-Type': 'application/json' },
-                 body: JSON.stringify({ answers: grouped[subj] }),
-                            });
-                 results[subj] = await r.json();
-                                                               }
-             sessionStorage.setItem('result', JSON.stringify(results));
-             window.location.href = '/result';
-             } catch (e) {
-        submitted = false;
-        document.getElementById('next').textContent='FAILED: '+e.message;
-                         }
-                          }
-
+function submitExam() {
+  if (submitted) return;
+  submitted = true;
+  localStorage.setItem('answers', JSON.stringify(answers));
+  localStorage.setItem('subjects', JSON.stringify([...new Set(qs.map(q => q.subject))]));
+  localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
+  window.location.href = '/result';
+}
 load();}
  </script>
 </body>
