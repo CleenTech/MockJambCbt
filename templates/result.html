@@ -19,7 +19,7 @@ h2{text-transform:capitalize;margin:24px 0 4px}
 <a class="btn" href="/exam">Retake Exam</a>
 </div>
 <script>
-const raw = sessionStorage.getItem('results');
+const raw = sessionStorage.getItem('result');
 const el = document.getElementById('content');
 if (!raw) {
   el.innerHTML = '<p>No result found. Please take the exam first.</p>';

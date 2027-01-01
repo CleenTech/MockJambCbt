@@ -51,6 +51,12 @@
                                                                                                                         background: #0b6e2f;
                                                                                                                             color: white;
                                                                                                                                 border: none;
-                                                                                                                                    border-radius: 8px;
-                                                                                                                                    }
-}
+                                                                                                                                    border-radius: 8px;}
+                                                                                                                                    .timer {
+                                                                                                                                          font-variant-numeric: tabular-nums;
+                                                                                                                                            min-width: 64px;
+                                                                                                                                              text-align: center;
+                                                                                                                                                white-space: nowrap;
+                                                                                                                                                  flex-shrink: 0;
+                                                                                                                                                  }
+                                                                                                                                    

@@ -112,20 +112,20 @@
          function startExam() {
              const course = document.querySelector('input[name="course"]:checked')?.value;
              if (!course) { alert('Select a course first'); return;}
-                const appliedHealth = ['mbbs', 'nursing', 'pharmacy', 'physiotherapy', 'radiography', 'mls'];
-                const engineering   = ['civil', 'electrical', 'mechanical', 'computer-eng'];
-                const sciences      = ['computer-science', 'biochemistry', 'microbiology'];
-                let subjects;
-             if (appliedHealth.includes(course)) {
-                subjects = ['english', 'physics', 'chemistry', 'biology'];
-                } 
-            else if (engineering.includes(course) || sciences.includes(course)) {
-                subjects = ['english', 'mathematics', 'physics', 'chemistry'];
-                  } 
-             else {
-                alert('No subject combination for ' + course);
-                return;
-                  }
+  const combos = {
+    mbbs: ["english","physics","chemistry","biology"],
+    nursing: ["english","physics","chemistry","biology"],
+    civil: ["english","mathematics","physics","chemistry"],
+    engineering: ["english","mathematics","physics","chemistry"],
+    sciences: ["english","mathematics","physics","chemistry"],
+    law: ["english","literature","government","crs"],
+    arts: ["english","literature","government","history"],
+    social_sciences: ["english","mathematics","economics","government"],
+    management: ["english","mathematics","economics","commerce"],
+    agriculture: ["english","chemistry","biology","agriculture"]
+  };
+  const subjects = combos[course];
+  if (!subjects) { alert("No subject combination for " + course); return; }
 
         sessionStorage.setItem('course', course);
         sessionStorage.setItem('subjects', JSON.stringify(subjects));

@@ -21,17 +21,39 @@ button:disabled{background:#9db8cc}
 </style>
 </head>
 <body>
-<header><span id="subjectTitle">Loading</span><span id="timer">2:00:00</span></header>
+<header><span id="subjectTitle">Loading</span><span id="timer">1:59:59</span></header>
 <main>
 <div class="box" id="box">Loading questions...</div>
 <div class="nav">
 <button id="prev">Previous</button>
 <button id="next">Next</button>
 </div>
-<div id="palette"></div>
+<div id="palette" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 </main>
 
 <script>
+const TOTAL_SECONDS = 2 * 60 * 60;
+let remaining = TOTAL_SECONDS;
+let endTime = 0, timerStarted = false;
+function startTimer(){
+  if (timerStarted) return;
+  timerStarted = true;
+  endTime = Date.now() + TOTAL_SECONDS * 1000;
+  tick();
+  setInterval(tick, 1000);
+}
+function tick(){
+  remaining = Math.max(0, Math.round((endTime - Date.now()) / 1000));
+  const h = Math.floor(remaining / 3600);
+  const m = Math.floor((remaining % 3600) / 60);
+  const sec = remaining % 60;
+  document.getElementById('timer').textContent =
+    h + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  if (remaining <= 300) document.getElementById('timer').style.color = '#ffb3b3';
+  if (remaining <= 0) { submitExam(); return; }
+}
+startTimer();
+
 
 const subjects = JSON.parse(sessionStorage.getItem('subjects') || '["chemistry"]');
 let currentSubject = subjects[0] || 'chemistry';
@@ -60,6 +82,7 @@ async function load() {
                         } 
         catch (err) {
           box.textContent = 'Failed to load questions: ' + err.message; }
+
                       }
           load();                                                        
 /*
@@ -90,35 +113,29 @@ async function load() {
                                     });
       document.getElementById('prev').disabled=cur===0;
       document.getElementById('next').textContent=cur===qs.length-1?'Submit':'Next';
-      const p=document.getElementById('palette');p.innerHTML='';
-      qs.forEach((qq,i)=>{
-          const b=document.createElement('button');
-          b.textContent=i+1;
-          if(answers[qq.subject+':'+qq.id])b.className='done';
-          if(i===cur)b.className+=' cur';
-          b.onclick=()=>{cur=i;render();};
-          p.append(b);
-                         });
+const p=document.getElementById('palette');
+const pkey=qs.length?qs[0].subject+':'+qs.length:'';
+if(p.dataset.key!==pkey){p.dataset.key=pkey;p.innerHTML='';
+qs.forEach((qq,i)=>{
+const b=document.createElement('button');
+b.textContent=i+1;
+b.onclick=()=>{cur=i;render();};
+p.append(b);
+});}
+qs.forEach((qq,i)=>{
+const b=p.children[i];if(!b)return;
+b.className=(answers[qq.subject+':'+qq.id]?'done':'')+(i===cur?' cur':'');
+});
                          }
        document.getElementById('prev').onclick=()=>{if(cur>0){cur--;render();}};
        document.getElementById('next').onclick=()=>{
        if(cur<qs.length-1){cur++;render();}
-       else { if (confirm('Answered '+Object.keys(answers).length+' of '+qs.length+'. Submit now?')) submitExam(); }                                                                     
+       else { const b=document.getElementById('next');
+  if (b.dataset.sure) { submitExam(); }
+  else { b.dataset.sure='1';
+    b.textContent='Answered '+Object.keys(answers).length+' of '+qs.length+'. Tap again to submit';
+    setTimeout(()=>{delete b.dataset.sure; render();}, 20000); } }                                                                     
                                                                                     
-const TOTAL_SECONDS = 2 * 60 * 60;
-let remaining = TOTAL_SECONDS;
-const timerEl = document.getElementById('timer');
-function tick(){
-  const h = Math.floor(remaining / 3600);
-  const m = Math.floor(remaining % 3600 / 60);
-  const sec = remaining % 60;
-  timerEl.textContent = h + ':' + String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
-  if (remaining <= 300) timerEl.style.color = '#ffb3b3';
-  if (remaining <= 0) { submitExam(); return; }
-  remaining--;
-  setTimeout(tick, 1000);
-}
-tick();
 let submitted = false;
     /*if (submitted) return;
     submitted = true;
@@ -131,14 +148,15 @@ let submitted = false;
             body: JSON.stringify({answers: answers})
         });
         const result = await r.json();
-        localStorage.setItem('result', JSON.stringify(result));
+        document.getElementById('next').textContent='Redirecting...'; sessionStorage.setItem('result', JSON.stringify(result));
         window.location.href = '/result';
     } catch (e) {
         submitted = false;
         alert('Could not submit. Check your connection and try again.');
     }*/
 
-async function submitExam() {
+window.onerror=function(m){var b=document.getElementById('next'); if(b) b.textContent='ERR: '+m;};
+async function submitExam() { document.getElementById('next').textContent='Submitting...'; document.getElementById('next').textContent='Submitting...';
     if (submitted) return;
       submitted = true;
     localStorage.setItem('answers', JSON.stringify(answers));
@@ -151,8 +169,8 @@ async function submitExam() {
            grouped[subj][id] = 'ABCD'[chosen];
                                 }
         try {
-            const results = {};
-            for (const subj of Object.keys(grouped)) {
+            document.getElementById('next').textContent='Grouped: '+Object.keys(grouped).join(','); document.getElementById('next').textContent='Grouped: '+Object.keys(grouped).join(','); const results = {};
+            for (const subj of Object.keys(grouped)) { document.getElementById('next').textContent='Posting '+subj+'...'; document.getElementById('next').textContent='Posting '+subj+'...';
                  const r = await fetch(`/api/submit/${encodeURIComponent(subj)}`, {
                  method: 'POST',
                  headers: { 'Content-Type': 'application/json' },
@@ -160,15 +178,14 @@ async function submitExam() {
                             });
                  results[subj] = await r.json();
                                                                }
-             localStorage.setItem('result', JSON.stringify(results));
+             sessionStorage.setItem('result', JSON.stringify(results));
              window.location.href = '/result';
              } catch (e) {
         submitted = false;
-        alert('Could not submit. Check your connection.');
+        document.getElementById('next').textContent='FAILED: '+e.message;
                          }
                           }
 
-tick();
 load();}
  </script>
 </body>
