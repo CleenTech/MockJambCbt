@@ -67,7 +67,7 @@ async function load() {
       try {
      for (const subj of subjects) {
      const clean = String(subj).trim().toLowerCase();
-      const r = await fetch(`/api/questions/${encodeURIComponent(clean)}`);
+      const r = await fetch(`/api/questions/${encodeURIComponent(clean)}` + (sessionStorage.getItem('year') ? '?year=' + sessionStorage.getItem('year') : ''));
       if (!r.ok) continue;
       const data = await r.json();
      if (Array.isArray(data)) {

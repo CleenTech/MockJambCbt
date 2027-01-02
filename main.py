@@ -50,14 +50,34 @@ DATABASE_URL = os.environ["DATABASE_URL"]
 #init fastAPI
 #app=FastAPI()
 @app.get("/api/questions/{subject}")
-def get_questions(subject: str):
+def get_questions(subject: str, year: int = None):
     subject=subject.strip().lower()
     allowed = ALLOWED_SUBJECTS
     if subject not in allowed:
         return {"error": "unknown subject"}
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
-        rows = conn.execute(f"SELECT id, questions, a, b, c, d FROM {subject} ORDER BY id").fetchall()
+        if year:
+            rows = conn.execute(f"SELECT id, questions, a, b, c, d FROM {subject} WHERE year = %s ORDER BY id", (year,)).fetchall()
+        else:
+            rows = conn.execute(f"SELECT id, questions, a, b, c, d FROM {subject} ORDER BY id").fetchall()
     return rows
+
+
+@app.get("/api/available-years")
+def available_years(subjects: str):
+    subs = [x.strip().lower() for x in subjects.split(",") if x.strip()]
+    subs = [x for x in subs if x in ALLOWED_SUBJECTS]
+    if not subs:
+        return {"complete": [], "partial": []}
+    per_subject = []
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+        for sub in subs:
+            rows = conn.execute(f"SELECT DISTINCT year FROM {sub} WHERE year IS NOT NULL").fetchall()
+            per_subject.append({r["year"] for r in rows})
+    complete = set.intersection(*per_subject)
+    partial = set.union(*per_subject) - complete
+    return {"complete": sorted(complete, reverse=True),
+            "partial": sorted(partial, reverse=True)}
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
@@ -81,6 +101,18 @@ def get_section(name: str):
 def exam():
     return FileResponse("templates/exam.html")
 #submit and score
+
+@app.get("/api/answers/{subject}")
+def get_answers(subject: str):
+    if subject not in ALLOWED:
+        raise HTTPException(status_code=404, detail="Unknown subject")
+    conn = sqlite3.connect(DB)
+    cur = conn.cursor()
+    cur.execute(f"SELECT id, answer FROM {subject} ORDER BY id")
+    rows = cur.fetchall()
+    conn.close()
+    return {"subject": subject, "answers": [{"id": r[0], "answer": r[1]} for r in rows]}
+
 @app.post("/api/submit/{subject}")
 async def submit(subject: str, request: Request):
     subject=subject.strip().lower()

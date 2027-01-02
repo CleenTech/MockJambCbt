@@ -8,4 +8,46 @@
 <label><input type="radio" name="course" value="social_sciences"> Social Sciences</label>
 <label><input type="radio" name="course" value="management"> Management Sciences</label>
 <label><input type="radio" name="course" value="agriculture"> Agriculture</label>
+<style>
+#yearPalette{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+#yearPalette p{grid-column:1/-1;margin:0 0 4px;font-weight:600}
+.year-chip input{display:none}
+.year-chip span{display:block;text-align:center;padding:8px 0;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer;font-size:14px}
+.year-chip input:checked + span{background:#c8e6c9;border-color:#2e7d32;font-weight:700}
+</style>
+<div id="yearPalette"><p>Question Year</p>
+<label class="year-chip"><input type="radio" name="year" value="" checked><span>Mixed</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2026"><span>2026</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2025"><span>2025</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2024"><span>2024</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2023"><span>2023</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2022"><span>2022</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2021"><span>2021</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2020"><span>2020</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2019"><span>2019</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2018"><span>2018</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2017"><span>2017</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2016"><span>2016</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2015"><span>2015</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2014"><span>2014</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2013"><span>2013</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2012"><span>2012</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2011"><span>2011</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2010"><span>2010</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2009"><span>2009</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2008"><span>2008</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2007"><span>2007</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2006"><span>2006</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2005"><span>2005</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2004"><span>2004</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2003"><span>2003</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2002"><span>2002</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2001"><span>2001</span></label>
+<label class="year-chip"><input type="radio" name="year" value="2000"><span>2000</span></label>
+<label class="year-chip"><input type="radio" name="year" value="1999"><span>1999</span></label>
+<label class="year-chip"><input type="radio" name="year" value="1998"><span>1998</span></label>
+<label class="year-chip"><input type="radio" name="year" value="1997"><span>1997</span></label>
+<label class="year-chip"><input type="radio" name="year" value="1996"><span>1996</span></label>
+<label class="year-chip"><input type="radio" name="year" value="1995"><span>1995</span></label>
+</div>
 <button onclick="startExam()">Start Exam</button>

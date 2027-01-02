@@ -11,7 +11,43 @@
       </style>
 </head>
     <body>
-      <div id="app"></div></body>
+      <div id="app"></div>
+<script>
+const yearCombos = {
+  mbbs: ["english","physics","chemistry","biology"],
+  nursing: ["english","physics","chemistry","biology"],
+  civil: ["english","mathematics","physics","chemistry"],
+  engineering: ["english","mathematics","physics","chemistry"],
+  sciences: ["english","mathematics","physics","chemistry"],
+  law: ["english","literature","government","crs"],
+  arts: ["english","literature","government","history"],
+  social_sciences: ["english","mathematics","economics","government"],
+  management: ["english","mathematics","economics","commerce"],
+  agriculture: ["english","chemistry","biology","agriculture"]
+};
+async function updateYearPalette(course) {
+  const subjects = yearCombos[course];
+  if (!subjects) return;
+  try {
+    const r = await fetch('/api/available-years?subjects=' + subjects.join(','));
+    const data = await r.json();
+    document.querySelectorAll('input[name="year"]').forEach(input => {
+      if (!input.value) return;
+      const ok = data.complete.includes(Number(input.value));
+      input.disabled = !ok;
+      input.nextElementSibling.textContent = input.value + (ok ? ' \u2713' : '');
+      input.nextElementSibling.style.opacity = ok ? '1' : '0.4';
+      if (!ok && input.checked) {
+        document.querySelector('input[name="year"][value=""]').checked = true;
+      }
+    });
+  } catch (e) { console.error(e); }
+}
+document.addEventListener('change', e => {
+  if (e.target.name === 'course') updateYearPalette(e.target.value);
+});
+</script>
+</body>
     </body>
       
       <script>
@@ -128,6 +164,8 @@
   if (!subjects) { alert("No subject combination for " + course); return; }
 
         sessionStorage.setItem('course', course);
+            const year = document.querySelector('input[name="year"]:checked')?.value || '';
+            sessionStorage.setItem('year', year);
         sessionStorage.setItem('subjects', JSON.stringify(subjects));
         history.replaceState(null, '', '/#login');
         location.href = '/exam';}
