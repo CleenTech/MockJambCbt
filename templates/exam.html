@@ -74,7 +74,7 @@ async function load() {
         for (const q of data) combined.push({ ...q, subject: clean });
                                }}
         qs = combined;
-        qs.forEach(q=>{q._order=['a','b','c','d'];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q._order[i],q._order[j]]=[q._order[j],q._order[i]];}});
+        qs.forEach(q=>{q._order=['a','b','c','d'];});
         if (!qs.length) {
             box.textContent = 'No questions found.';
             return;
@@ -85,7 +85,6 @@ async function load() {
           box.textContent = 'Failed to load questions: ' + err.message; }
 
                       }
-          load();                                                        
 /*
   const r = await fetch(`/api/questions/${encodeURIComponent(currentSubject)}`);
     qs = await r.json();
@@ -163,8 +162,9 @@ function submitExam() {
   localStorage.setItem('timeUsed', TOTAL_SECONDS - remaining);
   window.location.href = '/result';
 }
-load();}
- </script>
+}
+load();
+</script>
 </body>
 </html>
                                                                                     

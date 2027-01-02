@@ -15,12 +15,16 @@ h2{text-transform:capitalize;margin:24px 0 4px}
 </style></head><body>
 <div class="card">
 <h1>Your Result</h1>
+<div id="student" style="font-size:20px;line-height:1.5;margin-bottom:16px"></div>
 <div id="content">Loading...</div>
 <a class="btn" href="/exam">Retake Exam</a>
 </div>
 <script>
 (async () => {
   const el = document.getElementById('content');
+  const st = JSON.parse(sessionStorage.getItem('student') || '{}');
+  document.getElementById('student').innerHTML =
+    '<b>' + (st.name || '') + '</b><br>' + (st.regNo || '');
   try {
     const answers = JSON.parse(localStorage.getItem('answers') || '{}');
     const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
