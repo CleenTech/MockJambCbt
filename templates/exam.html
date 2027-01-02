@@ -14,7 +14,7 @@ main{max-width:720px;margin:16px auto;padding:0 12px}
 .nav{display:flex;justify-content:space-between;margin-top:16px}
 button{background:#0b5cad;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-size:16px}
 button:disabled{background:#9db8cc}
-#palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}#tabs button{background:#fff;color:#0b5cad;border:1px solid #0b5cad;padding:8px 14px;font-size:14px}#tabs button.cur{background:#0b5cad;color:#fff;font-weight:bold}#palette{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 #palette button{background:#fff;color:#333;border:1px solid #d5dce3;padding:8px 0;width:40px}
 #palette button.done{background:#cdeccd}
 #palette button.cur{border-color:#0b5cad;font-weight:bold}
@@ -28,6 +28,7 @@ button:disabled{background:#9db8cc}
 <button id="prev">Previous</button>
 <button id="next">Loading..</button>
 </div>
+<div id="tabs"></div>
 <div id="palette" style="display:flex;flex-wrap:wrap;gap:6px"></div>
 </main>
 
@@ -116,6 +117,7 @@ function render(){
       document.getElementById('prev').disabled=cur===0;
       document.getElementById('next').textContent=cur===qs.length-1?'Submit':'Next';
 const p=document.getElementById('palette');
+document.getElementById('tabs').innerHTML=[...new Set(qs.map(x=>x.subject))].map(s=>'<button class="'+(qs[cur].subject===s?'cur':'')+'" onclick="cur='+qs.findIndex(x=>x.subject===s)+';render()">'+s.charAt(0).toUpperCase()+s.slice(1)+'</button>').join('');
 const pkey=qs.length?qs[0].subject+':'+qs.length:'';
 if(p.dataset.key!==pkey){p.dataset.key=pkey;p.innerHTML='';
 qs.forEach((qq,i)=>{
